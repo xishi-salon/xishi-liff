@@ -1,1 +1,55 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>熹室 salon｜LINE 驗證測試</title><style>*{box-sizing:border-box}body{background:#101010;color:#eee;font:16px/1.7 system-ui,sans-serif;margin:0}main{max-width:440px;margin:40px auto;padding:24px}h1,small{display:block;text-align:center;color:#d9c58e}section{border:1px solid #71644f;border-radius:16px;padding:24px;background:#1b1b1b}button{width:100%;padding:14px;background:#d9c58e;border:0;border-radius:8px;font-size:16px}#status{color:#d9c58e;white-space:pre-wrap}</style><script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script></head><body><main><h1>熹室 salon</h1><small>XI SHI HAIR SALON</small><section><h2>LINE 身分驗證測試</h2><p>此頁僅測試 LINE 登入，不會建立客戶資料或發送通知。</p><p id="status" role="status">正在驗證 LINE 身分…</p><button id="login" hidden>登入 LINE</button></section></main><script>const s=document.getElementById('status'),b=document.getElementById('login');(async()=>{let timer;try{if(typeof liff==='undefined')throw Error('SDK_LOAD_FAILED');await Promise.race([liff.init({liffId:'2010644869-Zf2nEMip'}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('INIT_TIMEOUT')),20000)})]);if(!liff.isLoggedIn()){s.textContent='尚未登入 LINE，請按下登入。';b.hidden=false;b.onclick=()=>liff.login({redirectUri:'https://xishi-salon.github.io/xishi-liff/'});return;}s.textContent=liff.getIDToken()?'LINE 身分憑證取得成功！\n尚未進行後端驗證或客戶綁定。':'未取得 LINE 身分憑證（NO_ID_TOKEN）';}catch(e){const c=String(e.code||e.message||'LIFF_ERROR');s.textContent='LINE 初始化失敗：'+(/^[A-Za-z0-9_-]{1,60}$/.test(c)?c:'LIFF_ERROR');}finally{clearTimeout(timer)}})();</script></body></html>
+<!doctype html><html lang="zh-Hant"><head><title>熹室 salon｜首次客戶建檔</title><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+*{box-sizing:border-box}body{margin:0;background:#101010;color:#eee;font:16px/1.6 system-ui,sans-serif}main{max-width:440px;margin:32px auto;padding:24px}h1{font-size:27px;color:#d9c58e;text-align:center;margin:0}h2{font-size:21px;text-align:center;margin:12px 0 24px}small{display:block;text-align:center;letter-spacing:3px;color:#b9a77e}form{border:1px solid #6b5c43;border-radius:16px;padding:22px;background:#1b1b1b}label{display:block;margin:14px 0 6px;color:#e1d5bc}input{width:100%;min-width:0;padding:12px;background:#101010;border:1px solid #71644f;border-radius:8px;color:#fff;font-size:16px;color-scheme:dark}button{width:100%;padding:14px;border:0;border-radius:8px;background:#d9c58e;color:#171717;font-size:17px;font-weight:bold;margin-top:20px}button:disabled{opacity:.55}.note{font-size:13px;color:#bdb7ab}.consent{display:flex;gap:8px;align-items:flex-start;font-size:13px}.consent input{width:18px;height:18px;flex:none}#status{white-space:pre-wrap;color:#e3c58a}footer{text-align:center;color:#aaa;font-size:12px;margin-top:20px}
+</style><script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script></head><body><main><h1>熹室 salon</h1><small>XI SHI HAIR SALON</small><h2>首次客戶建檔</h2><form id="form" method="post" action="https://script.google.com/macros/s/AKfycbwyHpLvQx3kX8e0ib-yTWXRd6YMi4QM3vwI6jgLUS310tdwic3PcRcOanAWirFqumSN/exec"><input type="hidden" name="action" value="v35Register"><input type="hidden" name="idToken" id="idToken"><p class="note">請填寫以下三項資料，方便店家日後為您安排預約及服務。建檔不代表預約成立。</p><label for="name">姓名 *</label><input id="name" name="name" required maxlength="50" autocomplete="name"><label for="birthday">出生年月日 *</label><input id="birthday" name="birthday" type="date" required min="1900-01-01" autocomplete="bday"><label for="phone">手機號碼 *</label><input id="phone" name="phone" type="tel" required inputmode="tel" autocomplete="tel" maxlength="20" placeholder="09XXXXXXXX"><div id="codeBox"><label for="code">一次性綁定碼（新客免填）</label><input id="code" name="code" maxlength="32" autocomplete="off"></div><label class="consent"><input id="consent" name="consent" type="checkbox" required><span>我同意熹室 salon 使用上述資料進行客戶建檔、預約安排、服務紀錄管理及 LINE 預約通知。如需查詢、更正或刪除資料，請聯絡店家官方 LINE。</span></label><button id="submit" type="submit" disabled>送出建檔</button><p id="status" role="status" aria-live="polite"></p></form><footer>此頁僅供客戶建檔，不占用預約時段。</footer></main><script>
+const el=id=>document.getElementById(id);let token='';
+el('birthday').max=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format(new Date());
+
+(async () => {
+  const status = el('status');
+  const button = el('submit');
+  button.disabled = true;
+  status.textContent = '正在驗證 LINE 身分…';
+
+  try {
+    if (typeof liff === 'undefined') {
+      throw new Error('SDK_LOAD_FAILED');
+    }
+
+    await Promise.race([
+      liff.init({
+        liffId: '2010644869-Zf2nEMip'
+      }),
+      new Promise((_, reject) =>
+        setTimeout(() => reject(
+          new Error('INIT_TIMEOUT')
+        ), 20000)
+      )
+    ]);
+
+    if (!liff.isLoggedIn()) {
+      liff.login({redirectUri:'https://xishi-salon.github.io/xishi-liff/'});
+      return;
+    }
+
+    token = liff.getIDToken();
+
+    if (!token) {
+      throw new Error('NO_ID_TOKEN');
+    }
+
+    status.textContent = 'LINE 身分已取得，可填寫資料送出。';
+    button.disabled = false;
+
+  } catch (e) {
+    const reason = e.code || e.message || '';
+    status.textContent =
+      'LINE 初始化失敗，請聯絡店家。' +
+      '\n錯誤代碼：' +
+      (/^[A-Za-z0-9_-]{1,60}$/.test(reason)
+        ? reason : 'LIFF_ERROR');
+  }
+})();
+
+el('form').addEventListener('submit',e=>{if(!token||el('submit').disabled){e.preventDefault();return;}el('idToken').value=token;el('submit').disabled=true;el('status').textContent='正在送出建檔，請稍候…';});
+window.addEventListener('pageshow',()=>{if(token)el('submit').disabled=false;});
+</script></body></html>
