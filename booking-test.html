@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>熹室 salon｜LINE 登入測試</title>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+body {
+  background: #111;
+  color: #dfc38a;
+  font-family: sans-serif;
+  text-align: center;
+  padding: 30px;
+}
+section {
+  border: 1px solid #dfc38a;
+  border-radius: 15px;
+  padding: 25px;
+}
+#status {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+</style>
+</head>
+<body>
+<h1>熹室 salon</h1>
+<p>XI SHI HAIR SALON · V3.6.3</p>
+<section>
+<h2>LINE 身分驗證測試</h2>
+<p id="status">正在驗證 LINE 身分...</p>
+</section>
+<script>
+async function start() {
+  const status = document.getElementById("status");
+  try {
+    await liff.init({
+      liffId: "2010644869-wVzbfnvx"
+    });
+    if (!liff.isLoggedIn()) {
+      liff.login();
+      return;
+    }
+    await liff.getProfile();
+    const friendship = await liff.getFriendship();
+    status.textContent =
+      "LINE 登入成功\n" +
+      (friendship.friendFlag
+        ? "官方 LINE 好友驗證成功"
+        : "尚未加入官方 LINE 好友");
+  } catch (e) {
+    status.textContent =
+      "驗證失敗：" + e.message;
+  }
+}
+start();
+</script>
+</body>
+</html>
