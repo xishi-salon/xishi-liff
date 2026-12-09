@@ -205,7 +205,7 @@
       送出後為預約申請，須經店家確認後才正式成立。
     </p>
 
-    <a href="https://liff.line.me/2010644869-wVzbfnvx" target="_top" style="color:#e5c78b">重新開啟 LINE 登入</a><button id="submitBtn" disabled onclick="submitBooking()">
+    <a id="lineRetry" href="https://liff.line.me/2010644869-wVzbfnvx" target="_top" style="color:#e5c78b">重新開啟 LINE 登入</a><button id="submitBtn" disabled onclick="submitBooking()">
       送出預約申請
     </button>
 
@@ -248,6 +248,7 @@ async function initLine() {
     if (!friendship.friendFlag) throw Error("請先加入官方 LINE 好友");
     lineToken = liff.getIDToken() || "";
     if (!lineToken) throw Error("NO_ID_TOKEN");
+    if(el("lineRetry")) el("lineRetry").hidden=true;
     showMessage("LINE 身分已取得，請選擇預約時段",true);
     if(selectedTime) el("submitBtn").disabled=false;
   } catch (err) { lineToken=""; el("submitBtn").disabled=true; showMessage("LINE 驗證失敗："+String(err.code||err.message||"LIFF_ERROR").slice(0,80),false); }
@@ -659,5 +660,5 @@ init();
 initLine();
 </script>
 
-<div style="text-align:center;color:#b69a65;font-size:12px;padding:16px">XI SHI HAIR SALON · V3.6.4</div></body>
+<div style="text-align:center;color:#b69a65;font-size:12px;padding:16px">XI SHI HAIR SALON · V3.6.5</div></body>
 </html>
