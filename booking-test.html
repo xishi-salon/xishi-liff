@@ -233,12 +233,15 @@ function rpc() {
  chain.getCustomerBookingInit=()=>call('init');
  chain.getCustomerBookingPreload=()=>call('preload');
  chain.submitCustomerBooking=data=>call('submit',data);
+ chain.getBoundProfile=data=>call('profile',data);
  return chain;
 }
 
   const LIFF_ID = "2010644869-wVzbfnvx";
 
 let lineToken = "";
+let profileReady = false;
+let boundProfile = null;
 async function initLine() {
   try {
     if (typeof liff === "undefined") throw Error("SDK_LOAD_FAILED");
@@ -249,8 +252,19 @@ async function initLine() {
     lineToken = liff.getIDToken() || "";
     if (!lineToken) throw Error("NO_ID_TOKEN");
     if(el("lineRetry")) el("lineRetry").hidden=true;
-    showMessage("LINE 身分已取得，請選擇預約時段",true);
-    if(selectedTime) el("submitBtn").disabled=false;
+    showMessage("正在查詢已綁定客資…",true);
+    rpc().withSuccessHandler(function(r){
+      if(r && r.registered){
+        boundProfile=r;
+        for(const k of ["name","phone","birthday"]){el(k).value=r[k]||"";if(r[k])el(k).readOnly=true;}
+      }
+      profileReady=true;
+      showMessage(boundProfile ? "已自動帶入客資，請選擇預約時段" : "首次使用，請填寫客資",true);
+      if(selectedTime) el("submitBtn").disabled=false;
+    }).withFailureHandler(function(){
+      profileReady=false; el("submitBtn").disabled=true;
+      showMessage("客資驗證未完成，請重新開啟頁面或聯絡店家",false);
+    }).getBoundProfile({lineIdToken:lineToken,lineAccessToken:liff.getAccessToken()});
   } catch (err) { lineToken=""; el("submitBtn").disabled=true; showMessage("LINE 驗證失敗："+String(err.code||err.message||"LIFF_ERROR").slice(0,80),false); }
 }
 
@@ -530,6 +544,7 @@ function loadTimes() {
 
     btn.onclick = function() {
       if (submitting) return;
+    if (!profileReady) return showMessage("請等待客資驗證完成",false);
     if (!lineToken) return showMessage("請先完成 LINE 登入",false);
     
 
@@ -538,7 +553,7 @@ function loadTimes() {
 
       btn.classList.add("active");
       selectedTime = time;
-      el("submitBtn").disabled = !lineToken;
+      el("submitBtn").disabled = !lineToken || !profileReady;
     };
 
     fragment.appendChild(btn);
@@ -549,6 +564,7 @@ function loadTimes() {
 
 function submitBooking() {
     if (submitting) return;
+    if (!profileReady) return showMessage("請等待客資驗證完成",false);
     if (!lineToken) return showMessage("請先完成 LINE 登入",false);
 
 
@@ -640,8 +656,7 @@ preloadBookingData();
         );
 
 
-        el("name").value = "";
-        el("phone").value = "";
+        if(!boundProfile){el("name").value = "";el("phone").value = "";}
         el("note").value = "";
         el("consent").checked = false;
 
@@ -660,5 +675,5 @@ init();
 initLine();
 </script>
 
-<div style="text-align:center;color:#b69a65;font-size:12px;padding:16px">XI SHI HAIR SALON · V3.6.5</div></body>
+<div style="text-align:center;color:#b69a65;font-size:12px;padding:16px">XI SHI HAIR SALON · V3.6.7</div></body>
 </html>
