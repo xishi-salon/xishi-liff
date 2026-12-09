@@ -1,0 +1,525 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  
+<style>
+:root{color-scheme:dark} *,*::before,*::after{box-sizing:border-box;border-radius:0;box-shadow:none;text-shadow:none;background-image:none}
+html,body{background:#000;color:#f5f5f5}body{margin:0;padding:24px 14px;font:16px/1.6 system-ui,-apple-system,"Microsoft JhengHei",sans-serif} .container{max-width:580px;margin:auto;min-width:0}h1{color:#e5c78b;text-align:center;font-size:30px;font-weight:400;letter-spacing:1px}.subtitle,.footer{text-align:center;color:#aaa;letter-spacing:2px;margin-bottom:30px}.panel{background:#1b1b1b;border:1px solid #494949;padding:clamp(14px,4vw,22px);min-width:0}label{display:block;margin:20px 0 10px;color:#e5c78b}input,select,textarea,button{font:inherit;color:#e5c78b;background:#262626;border:1px solid #494949;border-radius:0!important}input:not([type=checkbox]),select,textarea{display:block;width:100%;max-width:100%;min-width:0;min-height:48px;padding:12px}input[type=date]{appearance:none;-webkit-appearance:none;height:48px}input::-webkit-date-and-time-value{text-align:left;min-height:1.5em}textarea{min-height:90px;resize:vertical}.service{display:flex;align-items:center;gap:10px;padding:12px;margin:7px 0;background:#262626;border:1px solid #494949;cursor:pointer}.service:has(input:checked){border-color:#e5c78b}.minutes{margin-left:auto;color:#aaa;font-size:13px;white-space:nowrap}input[type=checkbox]{appearance:none!important;-webkit-appearance:none!important;width:22px;height:22px;min-width:22px;flex:0 0 22px;margin:0;padding:0;background:#111;border:1px solid #999;display:inline-grid;place-content:center;border-radius:0!important}input[type=checkbox]:checked::after{content:"✓";color:#e5c78b;font-size:18px;line-height:1}#duration{text-align:right;color:#e5c78b;margin-top:15px}#times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.time{padding:12px 4px;cursor:pointer}.time.active{background:#e5c78b;color:#111}.consent{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:#ccc}.consent span{min-width:0}#submitBtn{width:100%;min-height:52px;padding:14px;margin-top:22px;font-weight:600;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}#message{margin-top:18px;white-space:pre-wrap;overflow-wrap:anywhere;text-align:center}.hint{color:#aaa;font-size:13px}.footer{font-size:12px;margin:24px 0 0}input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid #e5c78b;outline-offset:2px}[hidden]{display:none!important}@media(max-width:360px){#times{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <h1 id="salonName">熹室 salon</h1>
+  <div class="subtitle">ONLINE BOOKING｜線上預約</div>
+
+  <div class="panel">
+
+    <label>01｜服務項目（可複選）</label><div id="services">載入中...</div><div id="duration">預計服務時間：0 分鐘</div>
+    <label>02｜選擇設計師</label><select id="designer" disabled><option value="不指定">不指定</option></select>
+    <label>03｜可預約日期</label><select id="date" disabled><option value="">請先選擇服務</option></select>
+    <label>04｜可預約時段</label>
+    <div id="times"></div>
+    <p class="hint" id="timeHint">
+      請先選擇日期、設計師及服務項目
+    </p>
+
+    <label>05｜顧客姓名</label>
+    <input id="name" maxlength="50" placeholder="請輸入姓名">
+
+    <label>06｜手機號碼</label>
+    <input id="phone" type="tel"
+      maxlength="10" placeholder="09xxxxxxxx">
+
+    <label>07｜出生年月日（新客建檔必填）</label><input id="birthday" type="date">
+    
+    <label>08｜其他備註</label>
+    <textarea id="note" maxlength="500"
+      placeholder="可填寫髮況或其他需求"></textarea>
+
+    <label class="consent">
+      <input type="checkbox" id="consent">
+      <span>我同意店家為預約安排、服務聯繫及顧客管理使用上述個人資料。</span>
+    </label>
+
+    <p class="hint">
+      送出後為預約申請，須經店家確認後才正式成立。
+    </p>
+
+    <a id="lineRetry" href="https://liff.line.me/2010644869-tcypb9Ym" target="_top" style="color:#e5c78b">重新開啟 LINE 登入</a><button id="submitBtn" disabled onclick="submitBooking()">
+      送出預約申請
+    </button>
+
+    <div id="message" role="status"></div>
+
+  </div>
+
+  <div class="footer">XI SHI HAIR SALON</div>
+
+</div>
+
+<script>
+  
+const API = "https://script.google.com/macros/s/AKfycbxCJIkXNAyqsj0Y1hsuZ3wi-_T32Eo4vyAhGXb1wwdxMCnAzzlogbbPR8_18OFR0flk/exec";
+function rpc() {
+ let ok=()=>{}, fail=()=>{};
+ const chain={withSuccessHandler(fn){ok=fn;return chain;},withFailureHandler(fn){fail=fn;return chain;}};
+ async function call(action,data={}) {
+  try {
+   const res=await fetch(API,{method:'POST',credentials:'omit',redirect:'follow',body:new URLSearchParams({action:'v364_'+action,payload:JSON.stringify(data)})});
+   if(!res.ok)throw Error('伺服器連線失敗');
+   const r=await res.json(); if(!r.ok)throw Error(r.message||'操作未完成'); ok(r.data);
+  }catch(e){fail(e);}
+ }
+ chain.getCustomerBookingInit=()=>call('init');
+ chain.getCustomerBookingPreload=()=>call('preload');
+ chain.submitCustomerBooking=data=>call('submit',data);
+ chain.getBoundProfile=data=>call('profile',data);
+ return chain;
+}
+
+  const LIFF_ID = "2010644869-tcypb9Ym";
+
+let lineToken = "";
+let profileReady = false;
+let boundProfile = null;
+async function initLine() {
+  try {
+    if (typeof liff === "undefined") throw Error("SDK_LOAD_FAILED");
+    await liff.init({liffId: LIFF_ID});
+    if (!liff.isLoggedIn()) { liff.login({redirectUri: "https://xishi-salon.github.io/xishi-liff/booking.html"}); return; }
+    const friendship = await liff.getFriendship();
+    if (!friendship.friendFlag) throw Error("請先加入官方 LINE 好友");
+    lineToken = liff.getIDToken() || "";
+    if (!lineToken) throw Error("NO_ID_TOKEN");
+    
+    showMessage("正在查詢已綁定客資…",true);
+    rpc().withSuccessHandler(function(r){
+      if(r && r.registered){
+        boundProfile=r;
+        for(const k of ["name","phone","birthday"]){el(k).value=r[k]||"";if(r[k])el(k).readOnly=true;}
+      }
+      profileReady=true; if(el("lineRetry")) el("lineRetry").hidden=true;
+      showMessage(boundProfile ? "已自動帶入客資，請選擇預約時段" : "首次使用，請填寫客資",true);
+      if(selectedTime) el("submitBtn").disabled=false;
+    }).withFailureHandler(function(){
+      profileReady=false; el("submitBtn").disabled=true;
+      showMessage("客資驗證未完成，請重新開啟頁面或聯絡店家",false);
+    }).getBoundProfile({lineIdToken:lineToken,lineAccessToken:liff.getAccessToken()});
+  } catch (err) { lineToken=""; el("submitBtn").disabled=true; showMessage("LINE 驗證失敗："+String(err.code||err.message||"LIFF_ERROR").slice(0,80),false); }
+}
+
+  let settings = null;
+  let serviceList = [];
+  let selectedTime = "";
+  let requestId = 0;
+  let submitting = false;
+
+  const el = id => document.getElementById(id);
+
+  function showMessage(message, success) {
+    el("message").textContent = message;
+    el("message").style.color =
+      success ? "#e5c78b" : "#ff9999";
+  }
+
+  function handleError(err) {
+    showMessage(err.message || String(err), false);
+  }
+
+  function dateInTaipei(offset) {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Taipei",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(new Date());
+
+    const p = {};
+    parts.forEach(v => p[v.type] = v.value);
+
+    const d = new Date(Date.UTC(
+      Number(p.year),
+      Number(p.month) - 1,
+      Number(p.day) + offset
+    ));
+
+    return d.toISOString().slice(0, 10);
+  }
+
+function init() {
+  rpc()
+    .withFailureHandler(handleError)
+    .withSuccessHandler(function(data) {
+
+      const s = data.settings;
+      settings = s;
+
+      el("salonName").textContent =
+        s.salonName || "熹室 salon";
+
+      if (!s.enabled) {
+        showMessage("目前暫停線上預約", false);
+        el("services").textContent = "暫停預約";
+        return;
+      }
+
+      if (!Number.isInteger(Number(s.bookingDays)) ||
+          Number(s.bookingDays) < 1) {
+        showMessage("預約日期設定異常", false);
+        return;
+      }
+
+renderServices(data.services.filter(s => !["洗髮", "洗頭"].includes(String(s.name).trim())));preloadBookingData();
+    })
+    .getCustomerBookingInit();
+}
+
+  function renderServices(list) {
+    serviceList = list;
+    el("services").replaceChildren();
+
+    list.forEach(function(service) {
+      const label = document.createElement("label");
+      label.className = "service";
+
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.value = service.name;
+      check.addEventListener("change", updateServices);
+
+      const name = document.createElement("span");
+      name.textContent = service.name;
+
+      const minutes = document.createElement("span");
+      minutes.className = "minutes";
+      minutes.textContent = service.minutes + " 分鐘";
+
+      label.append(check, name, minutes);
+      el("services").appendChild(label);
+    });
+
+    el("date").disabled = true;
+  }
+
+  function selectedServices() {
+    return Array.from(
+      document.querySelectorAll("#services input:checked")
+    ).map(v => v.value);
+  }
+
+  function updateServices() {
+    const names = selectedServices();
+
+    const total = serviceList
+      .filter(s => names.includes(s.name))
+      .reduce((sum, s) => sum + Number(s.minutes), 0);
+
+    el("duration").textContent =
+      "預計服務時間：" + total + " 分鐘";
+
+    refreshDates();
+  }
+
+  function resetTimes() {
+    requestId++;
+    selectedTime = "";
+    el("times").replaceChildren();
+    el("submitBtn").disabled = true;
+  }
+
+let bookingSnapshot = null;
+let snapshotRequest = 0;
+
+let bookingPreload = {};
+let preloadReady = false;
+let preloadVersion = 0;
+
+function preloadBookingData() {
+  const version = ++preloadVersion;
+
+  rpc()
+    .withSuccessHandler(function(data) {
+      if (version !== preloadVersion) return;
+      bookingPreload = data || {};
+      preloadReady = true;
+      const select = el("designer"), old = select.value;
+      const names = [...new Set(Object.values(bookingPreload).flatMap(d => d.designers))];
+      select.replaceChildren(new Option("不指定", "不指定"), ...names.map(n => new Option(n,n)));
+      if(names.includes(old)) select.value=old;
+      select.disabled=false; refreshDates();
+    })
+    .withFailureHandler(function(err) {
+      if (version !== preloadVersion) return;
+      preloadReady = false;
+      console.error(err); el("date").disabled=true; showMessage("日期載入失敗，請重新開啟網頁",false);
+    })
+    .getCustomerBookingPreload();
+}
+
+function refreshDates() {
+  resetTimes();
+  const select=el("date"), old=select.value;
+  const names=selectedServices();
+  select.replaceChildren(new Option(names.length ? "請選擇可預約日期" : "請先選擇服務", ""));
+  select.disabled=true;
+  if(!preloadReady || !names.length) return;
+  const dates=Object.keys(bookingPreload).sort().filter(d=>availableSlots(bookingPreload[d],el("designer").value,names).length);
+  dates.forEach(d=>select.append(new Option(d,d)));
+  select.disabled=!dates.length;
+  if(!dates.length) select.options[0].text="沒有可預約日期";
+  if(dates.includes(old)) select.value=old;
+  loadTimes();
+}
+function availableSlots(data, designer, services) {
+  if(!data || !data.enabled || !designer || !services.length) return [];
+  const date=data.date;
+  const duration = serviceList
+    .filter(s => services.includes(s.name))
+    .reduce((sum, s) => sum + Number(s.minutes), 0);
+
+  const toMinutes = value => {
+    const m = String(value).trim().match(
+      /^([01]?\d|2[0-3]):([0-5]\d)$/
+    );
+    return m ? Number(m[1]) * 60 + Number(m[2]) : NaN;
+  };
+
+  const opening = toMinutes(data.opening);
+  const closing = toMinutes(data.closing);
+  const interval = Number(data.interval);
+
+  if (
+    !Number.isFinite(duration) ||
+    duration <= 0 ||
+    !Number.isFinite(opening) ||
+    !Number.isFinite(closing) ||
+    closing <= opening ||
+    !Number.isInteger(interval) ||
+    interval <= 0
+  ) {
+    return [];
+  }
+
+  const candidates = designer === "不指定"
+    ? data.designers
+    : data.designers.filter(n => n === designer);
+
+  const bookings = data.bookings.map(b => ({
+    designer: b.designer,
+    start: toMinutes(b.time),
+    minutes: Number(b.minutes)
+  }));
+
+  const times = [];
+
+  const now = new Date();
+
+  const today = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Taipei",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(now);
+
+  const nowTime = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Taipei",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  }).format(now);
+
+  for (
+    let start = opening;
+    start + duration <= closing;
+    start += interval
+  ) {
+    const finish = start + duration;
+
+    const timeText =
+      String(Math.floor(start / 60)).padStart(2, "0")
+      + ":" +
+      String(start % 60).padStart(2, "0");
+
+    if (date < today) continue;
+
+    if (date === today && timeText <= nowTime) {
+      continue;
+    }
+
+    const free = candidates.some(name =>
+      !bookings.some(b => {
+        if (b.designer !== name) return false;
+
+        if (
+          !Number.isFinite(b.start) ||
+          !Number.isFinite(b.minutes) ||
+          b.minutes <= 0
+        ) return true;
+
+        return start < b.start + b.minutes &&
+          finish > b.start;
+      })
+    );
+
+    if (free) times.push(timeText);
+  }
+
+  return times;
+}
+function loadTimes() {
+  resetTimes();
+  const times=availableSlots(bookingPreload[el("date").value],el("designer").value,selectedServices());
+  el("timeHint").textContent = times.length
+    ? "請選擇預約時間"
+    : "當日無可預約時段，請更換日期或設計師";
+
+  const fragment = document.createDocumentFragment();
+
+  times.forEach(function(time) {
+    const btn = document.createElement("button");
+
+    btn.type = "button";
+    btn.className = "time";
+    btn.textContent = time;
+
+    btn.onclick = function() {
+      if (submitting) return;
+    if (!profileReady) return showMessage("請等待客資驗證完成",false);
+    if (!lineToken) return showMessage("請先完成 LINE 登入",false);
+    
+
+      document.querySelectorAll(".time")
+        .forEach(b => b.classList.remove("active"));
+
+      btn.classList.add("active");
+      selectedTime = time;
+      el("submitBtn").disabled = !lineToken || !profileReady;
+    };
+
+    fragment.appendChild(btn);
+  });
+
+  el("times").appendChild(fragment);
+}
+
+function submitBooking() {
+    if (submitting) return;
+    if (!profileReady) return showMessage("請等待客資驗證完成",false);
+    if (!lineToken) return showMessage("請先完成 LINE 登入",false);
+
+
+    const data = {
+      lineIdToken: lineToken, lineAccessToken: lineToken ? liff.getAccessToken() : "",
+      name: el("name").value.trim(),
+      birthday: el("birthday").value,
+      phone: el("phone").value.trim(),
+      date: el("date").value,
+      time: selectedTime,
+      designer: el("designer").value,
+      services: selectedServices(),
+      note: el("note").value.trim(),
+      consent: el("consent").checked
+    };
+
+    if (!data.name) {
+      return showMessage("請輸入顧客姓名", false);
+    }
+
+    if (!/^09\d{8}$/.test(data.phone)) {
+      return showMessage("請輸入正確的手機號碼", false);
+    }
+
+    if (!data.date || !data.designer ||
+        !data.time || !data.services.length) {
+      return showMessage("請完成預約項目選擇", false);
+    }
+
+    if (!data.consent) {
+      return showMessage("請勾選個人資料使用同意", false);
+    }
+
+    submitting = true;
+
+    const controls = Array.from(
+      document.querySelectorAll("input, select, textarea, button")
+    );
+
+    const previous = controls.map(c => c.disabled);
+    controls.forEach(c => c.disabled = true);
+
+    el("submitBtn").textContent = "預約處理中...";
+    showMessage("", true);
+
+    function restore() {
+      submitting = false;
+      controls.forEach((c, i) => c.disabled = previous[i]);
+      el("submitBtn").textContent = "送出預約申請";
+    }
+
+    rpc()
+.withFailureHandler(function(err) {
+  restore();
+preloadVersion++;
+bookingPreload = {};
+preloadReady = false;
+refreshDates();
+preloadBookingData();
+
+  showMessage("預約結果尚未確認："+err.message+"。請先查看官方 LINE 或聯絡店家，勿重複送出。",false);
+})
+      .withSuccessHandler(function(r) {
+        restore();
+
+        if (!r || !r.success) {
+preloadVersion++;
+bookingPreload = {};
+preloadReady = false;
+refreshDates();
+preloadBookingData();
+
+          return showMessage(
+            r && r.message ? r.message : "預約未成立",
+            false
+          );
+        }
+
+        showMessage(
+          "預約申請成功！\n\n" +
+          "日期：" + r.date + "\n" +
+          "時間：" + r.time + "\n" +
+          "設計師：" + r.designer + "\n" +
+          "預約項目：" + r.service + "\n" +
+          "服務時間：" + r.minutes + " 分鐘\n" +
+          "預約編號：" + r.bookingId + "\n\n" +
+          "送出後等待店家確認，系統將自動發送 LINE 通知，無須回傳訊息。",
+          true
+        );
+
+
+        if(!boundProfile){el("name").value = "";el("phone").value = "";}
+        el("note").value = "";
+        el("consent").checked = false;
+
+preloadVersion++;
+bookingPreload = {};
+preloadReady = false;
+refreshDates();
+preloadBookingData();
+      })
+      .submitCustomerBooking(data);
+  }
+  el("date").addEventListener("change", loadTimes);
+  el("designer").addEventListener("change", refreshDates);
+
+init();
+initLine();
+</script>
+
+<div style="text-align:center;color:#b69a65;font-size:12px;padding:16px">XI SHI HAIR SALON · V3.7.9</div></body>
+</html>
