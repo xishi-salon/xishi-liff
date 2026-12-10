@@ -189,7 +189,7 @@ button:focus-visible,input:focus-visible,select:focus-visible {outline:2px solid
   <div class="panel">
 
     <label>01｜服務項目（可複選）</label><div id="services"><label class="service"><input type="checkbox" disabled><span>洗剪</span><span class="minutes">60 分鐘</span></label><label class="service"><input type="checkbox" disabled><span>染髮</span><span class="minutes">120 分鐘</span></label><label class="service"><input type="checkbox" disabled><span>漂染</span><span class="minutes">240 分鐘</span></label><label class="service"><input type="checkbox" disabled><span>冷燙</span><span class="minutes">120 分鐘</span></label><label class="service"><input type="checkbox" disabled><span>縮毛矯正</span><span class="minutes">240 分鐘</span></label><label class="service"><input type="checkbox" disabled><span>溫塑燙</span><span class="minutes">240 分鐘</span></label><label class="service"><input type="checkbox" disabled><span>荷琇護髮(基礎)</span><span class="minutes">50 分鐘</span></label><label class="service"><input type="checkbox" disabled><span>荷琇護髮(深層)</span><span class="minutes">65 分鐘</span></label><label class="service"><input type="checkbox" disabled><span>哥德式修護(基礎)</span><span class="minutes">50 分鐘</span></label><label class="service"><input type="checkbox" disabled><span>哥德式修護(深層)</span><span class="minutes">65 分鐘</span></label><label class="service"><input type="checkbox" disabled><span>黑曜光結構修護</span><span class="minutes">90 分鐘</span></label><label class="service"><input type="checkbox" disabled><span>京喚羽系統修護</span><span class="minutes">90 分鐘</span></label><label class="service"><input type="checkbox" disabled><span>頭皮護理(基礎)</span><span class="minutes">50 分鐘</span></label><label class="service"><input type="checkbox" disabled><span>頭皮護理(深層)</span><span class="minutes">80 分鐘</span></label></div><p id="serviceSync" class="hint" role="status">正在同步最新服務設定…</p><div id="duration">預計服務時間：0 分鐘</div>
-    <label>02｜選擇設計師</label><select id="designer" disabled><option value="不指定">不指定</option></select>
+    <label>02｜選擇設計師</label><select id="designer"><option value="不指定">不指定</option><option>Mopin</option><option>Nova</option><option>倩倩</option></select><p id="designerSync" class="hint" role="status">正在同步設計師排班…</p>
     <label>03｜可預約日期</label><select id="date" disabled><option value="">請先選擇服務</option></select>
     <label>04｜可預約時段</label>
     <div id="times"></div>
@@ -328,12 +328,12 @@ const initialServices = [{"name": "洗剪", "minutes": 60}, {"name": "染髮", "
 let servicesConfirmed=false;
 let initGeneration=0;
 function initLoadError(err) {
-  servicesConfirmed=false; resetTimes(); el("date").disabled=true; el("designer").disabled=true;
+  servicesConfirmed=false; resetTimes(); el("date").disabled=true; el("designer").disabled=false;
   const area=el("serviceSync"); area.textContent="服務設定同步失敗，暫時無法預約："+(err.name==="AbortError"?"連線逾時":String(err.message||err).slice(0,100));
   const retry=document.createElement("button"); retry.type="button"; retry.textContent="重新同步"; retry.onclick=init; area.append(document.createElement("br"),retry);
 }
 function init() {
-  const generation=++initGeneration; servicesConfirmed=false; preloadReady=false; ++preloadVersion; resetTimes(); el("date").disabled=true; el("designer").disabled=true;
+  const generation=++initGeneration; servicesConfirmed=false; preloadReady=false; ++preloadVersion; resetTimes(); el("date").disabled=true; el("designer").disabled=false;
   el("serviceSync").textContent="正在同步最新服務設定…";
   rpc().withFailureHandler(err=>{if(generation===initGeneration)initLoadError(err);}).withSuccessHandler(function(data){
     if(generation!==initGeneration)return;
@@ -345,7 +345,7 @@ function init() {
     if(!visible.length)throw Error("目前沒有可預約服務項目");
     const chosen=new Set(selectedServices()); renderServices(visible);
     el("services").querySelectorAll("input").forEach(c=>c.checked=chosen.has(c.value));
-    servicesConfirmed=true; el("serviceSync").textContent=""; el("designer").disabled=!preloadReady; updateServices();
+    servicesConfirmed=true; el("serviceSync").textContent=""; el("designer").disabled=false; updateServices();
   }).getCustomerBookingInit();
   preloadBookingData();
 }
@@ -411,22 +411,25 @@ let preloadVersion = 0;
 
 function preloadBookingData() {
   const version = ++preloadVersion;
+  el("designerSync").textContent="正在同步設計師排班…";
 
   rpc()
     .withSuccessHandler(function(data) {
       if (version !== preloadVersion) return;
-      bookingPreload = data || {};
-      preloadReady = true;
+      if(!data || typeof data!=="object" || Array.isArray(data) || Object.values(data).some(d=>!d || !Array.isArray(d.designers))) throw Error("排班資料格式異常");
+      bookingPreload = data;
       const select = el("designer"), old = select.value;
       const names = [...new Set(Object.values(bookingPreload).flatMap(d => d.designers))];
       select.replaceChildren(new Option("不指定", "不指定"), ...names.map(n => new Option(n,n)));
       if(names.includes(old)) select.value=old;
-      select.disabled=!servicesConfirmed; refreshDates();
+      preloadReady=true;
+      select.disabled=false; el("designerSync").textContent=names.length?"":"目前沒有開放預約的設計師"; refreshDates();
     })
     .withFailureHandler(function(err) {
       if (version !== preloadVersion) return;
       preloadReady = false;
-      console.error(err); el("date").disabled=true; el("timeHint").textContent="日期載入失敗，請重新開啟網頁";
+      console.error(err); resetTimes(); el("date").disabled=true; el("timeHint").textContent="排班同步失敗，暫時無法選擇時段";
+      const area=el("designerSync"); area.textContent="排班同步失敗："+String(err.message||err).slice(0,100)+" "; const retry=document.createElement("button"); retry.type="button"; retry.textContent="重新載入排班"; retry.onclick=preloadBookingData; area.append(retry);
     })
     .getCustomerBookingPreload();
 }
@@ -437,7 +440,7 @@ function refreshDates() {
   const names=selectedServices();
   select.replaceChildren(new Option(names.length ? "請選擇可預約日期" : "請先選擇服務", ""));
   select.disabled=true;
-  if(!servicesConfirmed || !preloadReady || !names.length) return;
+  if(!servicesConfirmed || !preloadReady || !names.length) { el("timeHint").textContent=(!servicesConfirmed || !preloadReady)?"等待最新服務及排班同步，完成後即可選擇時段":"請先選擇服務項目"; return; }
   const dates=Object.keys(bookingPreload).sort().filter(d=>availableSlots(bookingPreload[d],el("designer").value,names).length);
   dates.forEach(d=>select.append(new Option(d,d)));
   select.disabled=!dates.length;
@@ -693,5 +696,5 @@ initLine();
 </script>
   
 
-<div style="text-align:center;color:#b69a65;font-size:12px;padding:16px">XI SHI HAIR SALON · V3.7.11</div></body>
+<div style="text-align:center;color:#b69a65;font-size:12px;padding:16px">XI SHI HAIR SALON · V3.7.12</div></body>
 </html>
