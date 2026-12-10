@@ -1,39 +1,7 @@
 <!doctype html><html lang="zh-Hant"><head><title>熹室 salon｜首次客戶建檔</title><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
-*{box-sizing:border-box}body{margin:0;background:#101010;color:#eee;font:16px/1.6 system-ui,sans-serif}main{max-width:440px;margin:32px auto;padding:24px}h1{font-size:27px;color:#d9c58e;text-align:center;margin:0}h2{font-size:21px;text-align:center;margin:12px 0 24px}small{display:block;text-align:center;letter-spacing:3px;color:#b9a77e}form{border:1px solid #6b5c43;border-radius:16px;padding:22px;background:#1b1b1b}label{display:block;margin:14px 0 6px;color:#e1d5bc}input{display:block;width:100%;max-width:100%;min-width:0;padding:12px;background:#101010;border:1px solid #71644f;border-radius:8px;color:#fff;font-size:16px;color-scheme:dark}button{width:100%;padding:14px;border:0;border-radius:8px;background:#d9c58e;color:#171717;font-size:17px;font-weight:bold;margin-top:20px}button:disabled{opacity:.55}.note{font-size:13px;color:#bdb7ab}.consent{display:flex;gap:8px;align-items:flex-start;font-size:13px}.consent input{width:18px;height:18px;flex:none}#status{white-space:pre-wrap;color:#e3c58a}footer{text-align:center;color:#aaa;font-size:12px;margin-top:20px}
-*, *::before, *::after {
-  box-sizing: border-box !important;
-  border-radius: 0 !important;
-}
-html, body {
-  background: #000000 !important;
-}
-main, form {
-  min-width: 0;
-  max-width: 100%;
-}
-form, input, button {
-  background: #1b1b1b !important;
-  border: 1px solid #494949 !important;
-  box-shadow: none !important;
-  background-image: none !important;
-}
-input:not([type="checkbox"]) {
-  display: block;
-  width: 100% !important;
-  max-width: 100% !important;
-  min-width: 0 !important;
-}
-input[type="date"] {
-  -webkit-appearance: none;
-  appearance: none;
-}
-input::-webkit-date-and-time-value {
-  text-align: left;
-}
-button {
-  color: #e5c78b !important;
-}
-</style><script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script></head><body><main><h1>熹室 salon</h1><small>XI SHI HAIR SALON</small><h2>首次客戶建檔</h2><form id="form" method="post" action="https://script.google.com/macros/s/AKfycbwyHpLvQx3kX8e0ib-yTWXRd6YMi4QM3vwI6jgLUS310tdwic3PcRcOanAWirFqumSN/exec"><input type="hidden" name="action" value="v35Register"><input type="hidden" name="idToken" id="idToken"><p class="note">請填寫以下三項資料，方便店家日後為您安排預約及服務。建檔不代表預約成立。</p><label for="name">姓名 *</label><input id="name" name="name" required maxlength="50" autocomplete="name"><label for="birthday">出生年月日 *</label><input id="birthday" name="birthday" type="date" required min="1900-01-01" autocomplete="bday"><label for="phone">手機號碼 *</label><input id="phone" name="phone" type="tel" required inputmode="tel" autocomplete="tel" maxlength="20" placeholder="09XXXXXXXX"><label class="consent"><input id="consent" name="consent" type="checkbox" required><span>我同意熹室 salon 使用上述資料進行客戶建檔、預約安排、服務紀錄管理及 LINE 預約通知。如需查詢、更正或刪除資料，請聯絡店家官方 LINE。</span></label><button id="submit" type="submit" disabled>送出建檔</button><p id="status" role="status" aria-live="polite"></p></form><footer>此頁僅供客戶建檔，不占用預約時段。</footer></main><script>
+*{box-sizing:border-box}body{margin:0;background:#101010;color:#eee;font:16px/1.6 system-ui,sans-serif}main{max-width:440px;margin:32px auto;padding:24px}h1{font-size:27px;color:#d9c58e;text-align:center;margin:0}h2{font-size:21px;text-align:center;margin:12px 0 24px}small{display:block;text-align:center;letter-spacing:3px;color:#b9a77e}form{border:1px solid #6b5c43;border-radius:0;padding:22px;background:#1b1b1b}label{display:block;margin:14px 0 6px;color:#e1d5bc}input{display:block;width:100%;max-width:100%;min-width:0;padding:12px;background:#101010;border:1px solid #71644f;border-radius:0;color:#fff;font-size:16px;color-scheme:dark}button{width:100%;padding:14px;border:0;border-radius:0;background:#d9c58e;color:#171717;font-size:17px;font-weight:bold;margin-top:20px}button:disabled{opacity:.55}.note{font-size:13px;color:#bdb7ab}.consent{display:flex;gap:8px;align-items:flex-start;font-size:13px}.consent input{width:18px;height:18px;flex:none}#status{white-space:pre-wrap;color:#e3c58a}footer{text-align:center;color:#aaa;font-size:12px;margin-top:20px}
+html,body{background:#000!important}form,input,button{background:#1b1b1b!important;border:1px solid #494949!important;border-radius:0!important;box-shadow:none!important}button{color:#e5c78b!important}input[type=date]{min-width:0;max-width:100%;appearance:none;-webkit-appearance:none}input::-webkit-date-and-time-value{text-align:left}#status{overflow-wrap:anywhere}
+</style><script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script></head><body><main><h1>熹室 salon</h1><small>XI SHI HAIR SALON</small><h2>首次客戶建檔</h2><form id="form"><p class="note">請填寫以下三項資料，方便店家日後為您安排預約及服務。建檔不代表預約成立。</p><label for="name">姓名 *</label><input id="name" name="name" required maxlength="50" autocomplete="name"><label for="birthday">出生年月日 *</label><input id="birthday" name="birthday" type="date" required min="1900-01-01" autocomplete="bday"><label for="phone">手機號碼 *</label><input id="phone" name="phone" type="tel" required inputmode="tel" autocomplete="tel" maxlength="20" placeholder="09XXXXXXXX"><label class="consent"><input id="consent" name="consent" type="checkbox" required><span>我同意熹室 salon 使用上述資料進行客戶建檔、預約安排、服務紀錄管理及 LINE 預約通知。如需查詢、更正或刪除資料，請聯絡店家官方 LINE。</span></label><button id="submit" type="submit" disabled>送出建檔</button><p id="status" role="status" aria-live="polite"></p></form><footer>此頁僅供客戶建檔，不占用預約時段。</footer></main><script>
 const el=id=>document.getElementById(id);let token='';
 el('birthday').max=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format(new Date());
 
@@ -66,7 +34,7 @@ el('birthday').max=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).for
 
     token = liff.getIDToken();
 
-    if (!token) {
+    if (!token || !liff.getAccessToken()) {
       throw new Error('NO_ID_TOKEN');
     }
 
@@ -83,6 +51,21 @@ el('birthday').max=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).for
   }
 })();
 
-el('form').addEventListener('submit',e=>{if(!token||el('submit').disabled){e.preventDefault();return;}el('idToken').value=token;el('submit').disabled=true;el('status').textContent='正在送出建檔，請稍候…';});
-window.addEventListener('pageshow',()=>{if(token)el('submit').disabled=false;});
+let busy=false, completed=false;
+el('form').addEventListener('submit',async e=>{
+ e.preventDefault(); if(busy||completed||!token||el('submit').disabled)return;
+ const status=el('status'), button=el('submit'); busy=true;button.disabled=true;
+ status.textContent='正在送出建檔，請稍候…';
+ try{
+ const id=liff.getIDToken(), access=liff.getAccessToken();
+ if(!id||!access){status.textContent='LINE 驗證已失效，請重新開啟表單。';return;}
+ const payload={lineIdToken:id,lineAccessToken:access,name:el('name').value.trim(),birthday:el('birthday').value,phone:el('phone').value,consent:el('consent').checked};
+ const controller=new AbortController(); const timer=setTimeout(()=>controller.abort(),30000);
+ let r;try{const res=await fetch('https://script.google.com/macros/s/AKfycbxCJIkXNAyqsj0Y1hsuZ3wi-_T32Eo4vyAhGXb1wwdxMCnAzzlogbbPR8_18OFR0flk/exec',{method:'POST',credentials:'omit',redirect:'follow',signal:controller.signal,body:new URLSearchParams({action:'v364_register',payload:JSON.stringify(payload)})});if(!res.ok)throw Error('HTTP');r=await res.json();}finally{clearTimeout(timer);}
+ if(r.ok===true&&r.data?.success===true){completed=true;el('form').reset();status.textContent='建檔及 LINE 綁定完成！此操作不代表預約成立。';button.textContent='建檔完成';}
+ else if(r.ok===true&&r.data?.needsReview===true){completed=true;status.textContent='已提出身分核對申請，請聯絡店家。';button.textContent='等待店家核對';}
+ else{status.textContent=typeof r.message==='string'?r.message:'建檔未完成，請聯絡店家。';}
+ }catch(e){status.textContent='暫時無法確認建檔結果，請聯絡店家確認後再試。';}
+ finally{busy=false;button.disabled=completed;}
+});
 </script></body></html>
